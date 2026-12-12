@@ -1,5 +1,10 @@
 # Spring Boot Cloud Stream Demo
 
+[![Java CI with Maven](https://github.com/hendisantika/spring-boot-cloud-stream-demo/actions/workflows/maven.yml/badge.svg)](https://github.com/hendisantika/spring-boot-cloud-stream-demo/actions/workflows/maven.yml)
+![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-6DB33F?logo=springboot)
+![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2026.0.0-6DB33F?logo=spring)
+
 A comprehensive demonstration of Spring Cloud Stream with Apache Kafka, showcasing real-time stream processing with a
 Producer-Processor-Consumer pattern.
 
@@ -13,6 +18,7 @@ Producer-Processor-Consumer pattern.
 - [Running the Application](#running-the-application)
 - [Monitoring](#monitoring)
 - [Testing](#testing)
+- [CI/CD & Dependency Management](#cicd--dependency-management)
 - [Troubleshooting](#troubleshooting)
 
 ## Overview
@@ -55,9 +61,10 @@ consists of three functional components working together in a pipeline:
 
 ## Technologies
 
-- **Java 21**: Programming language
-- **Spring Boot 3.5.6**: Application framework
-- **Spring Cloud Stream 2025.0.0**: Stream processing abstraction
+- **Java 25 (LTS)**: Programming language
+- **Spring Boot 4.2.0**: Application framework
+- **Spring Cloud 2026.0.0** (Spring Cloud Stream 5.1.x): Stream processing abstraction
+- **Maven 3.10.x** (via Maven Wrapper): Build tool
 - **Apache Kafka**: Message broker
 - **Spring WebFlux**: Reactive web framework
 - **Project Reactor**: Reactive programming
@@ -68,7 +75,7 @@ consists of three functional components working together in a pipeline:
 
 Before running this application, ensure you have the following installed:
 
-- **Java 21** or later ([Download](https://adoptium.net/))
+- **Java 25** or later ([Download](https://adoptium.net/))
   ```bash
   java -version
   ```
@@ -79,7 +86,7 @@ Before running this application, ensure you have the following installed:
   docker-compose --version
   ```
 
-- **Maven 3.9+** (included via Maven Wrapper)
+- **Maven 3.10+** (included via Maven Wrapper, no local install needed)
   ```bash
   ./mvnw --version
   ```
@@ -89,7 +96,7 @@ Before running this application, ensure you have the following installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/hendisantika/spring-boot-cloud-stream-demo.git
 cd spring-boot-cloud-stream-demo
 ```
 
@@ -234,6 +241,34 @@ Run specific tests:
 ./mvnw test -Dtest=SpringBootCloudStreamDemoApplicationTests
 ```
 
+## CI/CD & Dependency Management
+
+### GitHub Actions
+
+The workflow [`.github/workflows/maven.yml`](.github/workflows/maven.yml) runs on every push / pull request to `main`
+(and manually via *workflow_dispatch*):
+
+| Job                        | Trigger              | Description                                                         |
+|----------------------------|----------------------|---------------------------------------------------------------------|
+| **Build & Test (JDK 25)**  | push, pull request   | Sets up Temurin JDK 25 with Maven cache and runs `./mvnw -B verify` |
+| **Submit dependency graph**| push to `main` only  | Uploads the Maven dependency graph to improve Dependabot alerts     |
+
+The workflow uses least-privilege `permissions` (read-only by default, `contents: write` only for the dependency
+graph job) and cancels superseded runs via `concurrency`.
+
+### Dependabot
+
+[`.github/dependabot.yml`](.github/dependabot.yml) keeps dependencies up to date:
+
+| Ecosystem        | Schedule                       | Grouping                                                                        |
+|------------------|--------------------------------|---------------------------------------------------------------------------------|
+| `maven`          | daily, 05:00 Asia/Jakarta      | `spring-boot`, `spring-cloud`, `kafka`, `maven-build`, test deps (minor/patch)  |
+| `github-actions` | weekly (Monday), 05:00 WIB     | all actions in a single PR                                                      |
+| `docker-compose` | weekly (Monday), 05:00 WIB     | images used in `docker-compose.yml`                                             |
+
+Pull requests are labelled (`dependencies`, `java`, `github_actions`, `docker`) and use conventional commit prefixes
+(`chore(deps)`, `ci(deps)`, `chore(docker)`).
+
 ## Configuration
 
 The application configuration is in `src/main/resources/application.yml`:
@@ -338,6 +373,10 @@ spring-boot-cloud-stream-demo/
 │   └── test/
 │       └── java/id/my/hendisantika/cloudstreamdemo/
 │           └── SpringBootCloudStreamDemoApplicationTests.java
+├── .github/
+│   ├── workflows/
+│   │   └── maven.yml
+│   └── dependabot.yml
 ├── docker-compose.yml
 ├── pom.xml
 └── README.md
